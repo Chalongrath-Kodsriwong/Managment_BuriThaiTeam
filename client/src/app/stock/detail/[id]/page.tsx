@@ -51,6 +51,7 @@ import {
 } from "../../utils/blank-number-fields";
 import ProductDownloadsPanel from "../../components/ProductDownloadsPanel";
 import SenderCardPanel from "../../components/SenderCardPanel";
+import RecommendPanel from "../../components/RecommendPanel";
 
 interface Category {
   id_category: number;
@@ -1280,6 +1281,9 @@ export default function ProductDetails() {
 
               {/* การ์ดส่ง — มีในตัว / ต้องซื้อเพิ่ม (เฉพาะหมวด Processor) */}
               <SenderCardPanel productId={String(params.id)} />
+
+              {/* แนะนำซื้อคู่กัน — เลือกหมวด + กรองยี่ห้อ (ไม่ใส่ก็ได้) */}
+              <RecommendPanel productId={String(params.id)} />
 
               {/* ไฟล์ดาวน์โหลด — RCG / Software Config / Document */}
               <ProductDownloadsPanel productId={String(params.id)} />
