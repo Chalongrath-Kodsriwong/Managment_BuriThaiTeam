@@ -50,6 +50,7 @@ import {
   useBlankNumberFields,
 } from "../../utils/blank-number-fields";
 import ProductDownloadsPanel from "../../components/ProductDownloadsPanel";
+import SenderCardPanel from "../../components/SenderCardPanel";
 
 interface Category {
   id_category: number;
@@ -1276,6 +1277,9 @@ export default function ProductDetails() {
                   </div>
                 </form>
               </Form>
+
+              {/* การ์ดส่ง — มีในตัว / ต้องซื้อเพิ่ม (เฉพาะหมวด Processor) */}
+              <SenderCardPanel productId={String(params.id)} />
 
               {/* ไฟล์ดาวน์โหลด — RCG / Software Config / Document */}
               <ProductDownloadsPanel productId={String(params.id)} />
