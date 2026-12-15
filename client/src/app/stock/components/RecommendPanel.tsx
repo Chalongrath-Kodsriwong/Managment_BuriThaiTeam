@@ -19,7 +19,7 @@ import { LoaderIcon, Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 type Mode = "all" | "same" | "pick";
-type Rule = { category_id: number; brand_mode: Mode; brands: string[]; exclude_ids: number[] };
+type Rule = { category_id: number; brand_mode: Mode; brands: string[]; exclude_ids: number[]; featured_ids: number[] };
 type Cat = { id_category: number; name: string | null };
 type Prod = { id_products: number; name: string; brand: string | null; id_category: number };
 
@@ -52,6 +52,7 @@ export default function RecommendPanel({ productId }: { productId: string }) {
             brand_mode: r.brand_mode,
             brands: r.brands ?? [],
             exclude_ids: r.exclude_ids ?? [],
+            featured_ids: r.featured_ids ?? [],
           }))
         );
         setCats(Array.isArray(c?.data?.data) ? c.data.data : []);
@@ -110,7 +111,7 @@ export default function RecommendPanel({ productId }: { productId: string }) {
   const add = () => {
     const first = unusedCats[0];
     if (!first) return;
-    setRules((rs) => [...rs, { category_id: first.id_category, brand_mode: "all", brands: [], exclude_ids: [] }]);
+    setRules((rs) => [...rs, { category_id: first.id_category, brand_mode: "all", brands: [], exclude_ids: [], featured_ids: [] }]);
     setDirty(true);
     setMsg(null);
   };
@@ -177,7 +178,7 @@ export default function RecommendPanel({ productId }: { productId: string }) {
                 <select
                   value={r.category_id}
                   onChange={(e) =>
-                    update(i, { category_id: Number(e.target.value), brands: [], exclude_ids: [] })
+                    update(i, { category_id: Number(e.target.value), brands: [], exclude_ids: [], featured_ids: [] })
                   }
                   className="h-9 rounded-md border border-gray-300 bg-white px-2 text-sm"
                 >
@@ -233,14 +234,15 @@ export default function RecommendPanel({ productId }: { productId: string }) {
 
               <div className="mt-3 rounded-md bg-gray-50 p-3">
                 <p className="mb-2 text-xs font-semibold text-gray-600">
-                  จะโชว์ {visible.length} ชิ้น — เอาติ๊กออกเพื่อซ่อนตัวที่ใช้ด้วยกันไม่ได้
+                  จะโชว์ {visible.length} ชิ้น — เอาติ๊กออกเพื่อซ่อนตัวที่ใช้ด้วยกันไม่ได้ · กด ☆ เพื่อตั้งเป็น "สินค้าแนะนำ"
                 </p>
                 {shown.length === 0 ? (
                   <p className="text-xs text-gray-400">ไม่มีสินค้าที่เข้าเงื่อนไข (หน้าเว็บจะไม่โชว์หมวดนี้)</p>
                 ) : (
                   <div className="space-y-1">
                     {shown.map((p) => (
-                      <label key={p.id_products} className="flex items-start gap-2 text-sm">
+                      <div key={p.id_products} className="flex items-start gap-2 text-sm">
+                        <label className="flex flex-1 items-start gap-2">
                         <input
                           type="checkbox"
                           className="mt-1"
@@ -250,6 +252,9 @@ export default function RecommendPanel({ productId }: { productId: string }) {
                               exclude_ids: e.target.checked
                                 ? r.exclude_ids.filter((x) => x !== p.id_products)
                                 : [...r.exclude_ids, p.id_products],
+                              featured_ids: e.target.checked
+                                ? r.featured_ids
+                                : r.featured_ids.filter((x) => x !== p.id_products),
                             })
                           }
                         />
@@ -257,7 +262,28 @@ export default function RecommendPanel({ productId }: { productId: string }) {
                           {p.name}
                           {p.brand && <span className="ml-1 text-xs text-gray-400">· {p.brand}</span>}
                         </span>
-                      </label>
+                        </label>
+                        {!r.exclude_ids.includes(p.id_products) && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              update(i, {
+                                featured_ids: r.featured_ids.includes(p.id_products)
+                                  ? r.featured_ids.filter((x) => x !== p.id_products)
+                                  : [...r.featured_ids, p.id_products],
+                              })
+                            }
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold transition ${
+                              r.featured_ids.includes(p.id_products)
+                                ? "border-amber-400 bg-amber-400 text-slate-900"
+                                : "border-gray-300 bg-white text-gray-500 hover:border-amber-400"
+                            }`}
+                            title="ตั้ง/ยกเลิก สินค้าแนะนำ"
+                          >
+                            {r.featured_ids.includes(p.id_products) ? "★ แนะนำ" : "☆ แนะนำ"}
+                          </button>
+                        )}
+                      </div>
                     ))}
                   </div>
                 )}
